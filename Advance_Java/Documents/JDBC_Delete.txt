@@ -1,0 +1,73 @@
+package JDBC;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+
+public class JDBC_Delete {
+
+    public static void main(String[] args) {
+
+        Connection con = null;
+        PreparedStatement ps = null;
+
+        try {
+            // Load Oracle JDBC Driver
+            Class.forName("oracle.jdbc.driver.OracleDriver");
+
+            // Database connection details
+            String url = "jdbc:oracle:thin:@localhost:1521:xe";
+            String user = "system";
+            String password = "123456";
+
+            // Establish connection
+            con = DriverManager.getConnection(url, user, password);
+            System.out.println("Connected successfully");
+
+            // Delete query
+            String deleteSql =
+                "DELETE FROM student WHERE student_id = ?";
+
+            ps = con.prepareStatement(deleteSql);
+
+            // Student ID to delete
+            ps.setInt(1, 1);
+
+            // Execute delete
+            int rowsDeleted = ps.executeUpdate();
+
+            if (rowsDeleted > 0) {
+                System.out.println("Student deleted successfully.");
+            } else {
+                System.out.println("Student ID not found.");
+            }
+
+        } catch (ClassNotFoundException e) {
+
+            System.out.println("Driver not found: " + e.getMessage());
+
+        } catch (SQLException e) {
+
+            System.out.println(
+                "Database operation failed: " + e.getMessage()
+            );
+
+        } finally {
+
+            // Close resources
+            try {
+                if (ps != null)
+                    ps.close();
+
+                if (con != null)
+                    con.close();
+
+                System.out.println("Connection closed");
+
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+}

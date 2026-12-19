@@ -1,0 +1,84 @@
+package JDBC;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+
+public class JDBC_Select {
+
+    public static void main(String[] args) {
+
+        Connection con = null;
+        Statement stmt = null;
+        ResultSet rs = null;
+
+        try {
+            // Load Oracle JDBC Driver
+            Class.forName("oracle.jdbc.driver.OracleDriver");
+
+            // Database connection details
+            String url = "jdbc:oracle:thin:@localhost:1521:xe";
+            String user = "system";
+            String password = "123456";
+
+            // Establish connection
+            con = DriverManager.getConnection(url, user, password);
+            System.out.println("Connected successfully");
+
+            // Create Statement
+            stmt = con.createStatement();
+
+            // Select query
+            String sql = "SELECT student_id, student_name FROM student";
+
+            // Execute query
+            rs = stmt.executeQuery(sql);
+
+            System.out.println("Student Records:");
+            System.out.println("-------------------------");
+
+            // Display records
+            while (rs.next()) {
+
+                int studentId = rs.getInt("student_id");
+                String studentName = rs.getString("student_name");
+
+                System.out.println(
+                    "ID: " + studentId +
+                    ", Name: " + studentName
+                );
+            }
+
+        } catch (ClassNotFoundException e) {
+
+            System.out.println("Driver not found: " + e.getMessage());
+
+        } catch (SQLException e) {
+
+            System.out.println(
+                "Database operation failed: " + e.getMessage()
+            );
+
+        } finally {
+
+            // Close resources
+            try {
+                if (rs != null)
+                    rs.close();
+
+                if (stmt != null)
+                    stmt.close();
+
+                if (con != null)
+                    con.close();
+
+                System.out.println("Connection closed");
+
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+}

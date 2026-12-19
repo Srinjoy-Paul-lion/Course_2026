@@ -1,0 +1,100 @@
+package JDBC;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Statement;
+
+public class JDBC_insert {
+
+    public static void main(String[] args) {
+
+        Connection con = null;
+        PreparedStatement ps = null;
+
+        try {
+            Class.forName("oracle.jdbc.driver.OracleDriver");
+
+            String url = "jdbc:oracle:thin:@localhost:1521:xe";
+            String user = "system";
+            String password = "123456";
+
+            con = DriverManager.getConnection(url, user, password);
+            System.out.println("Connected successfully");
+
+            // Create table
+            try (Statement stmt = con.createStatement()) {
+
+                stmt.executeUpdate(
+                    "CREATE TABLE student(" +
+                    "student_id NUMBER, " +
+                    "student_name VARCHAR2(12))"
+                );
+
+                System.out.println("Table Created Successfully");
+
+            } catch (SQLException e) {
+
+                if (e.getErrorCode() == 955) {
+                    System.out.println(
+                        "Table 'student' already exists. Proceeding with insert..."
+                    );
+                } else {
+                    throw e;
+                }
+            }
+
+            // Insert 5 records
+            String insertSql =
+                "INSERT INTO student(student_id, student_name) VALUES(?, ?)";
+
+            ps = con.prepareStatement(insertSql);
+
+            String[] names = {
+                "debarsi",
+                "rahul",
+                "amit",
+                "suman",
+                "rohit"
+            };
+
+            for (int i = 0; i < names.length; i++) {
+
+                ps.setInt(1, i + 1);
+                ps.setString(2, names[i]);
+
+                int rowsInserted = ps.executeUpdate();
+
+                System.out.println(
+                    rowsInserted + " row(s) inserted successfully."
+                );
+            }
+
+        } catch (ClassNotFoundException e) {
+
+            System.out.println("Driver not found: " + e.getMessage());
+
+        } catch (SQLException e) {
+
+            System.out.println(
+                "Database operation failed: " + e.getMessage()
+            );
+
+        } finally {
+
+            try {
+                if (ps != null)
+                    ps.close();
+
+                if (con != null)
+                    con.close();
+
+                System.out.println("Connection closed");
+
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+}
